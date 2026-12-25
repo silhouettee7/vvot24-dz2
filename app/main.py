@@ -182,13 +182,26 @@ def extract(video, directory):
     bundled = Path(imageio_ffmpeg.__file__).parent / "binaries"
     shutil.copyfile(next(bundled.glob("ffmpeg-linux-x86_64*")), binary)
     binary.chmod(0o700)
-    subprocess.run([str(binary), "-nostdin", "-loglevel", "error", "-protocol_whitelist",
+    command = [str(binary), "-nostdin", "-loglevel", "error", "-protocol_whitelist",
                     "file", "-f", "mov", "-i", str(video), "-map", "0:a:0", "-vn",
                     "-ac", "1", "-ar", "16000", "-c:a", "libopus", "-b:a", "32k",
+                    "-compression_level", "0", "-threads:a", "1",
                     "-f", "segment", "-segment_time", "1200", "-reset_timestamps", "1",
-                    str(directory / "%05d.ogg")], check=True, timeout=240,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return sorted(directory.glob("*.ogg"))
+                    str(directory / "%05d.ogg")]
+    try:
+        subprocess.run(command, check=True, timeout=340, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.PIPE)
+    except subprocess.TimeoutExpired as exc:
+        raise JobError("Извлечение звука заняло больше 340 секунд.") from exc
+    except subprocess.CalledProcessError as exc:
+        print("FFmpeg", exc.returncode, exc.stderr[-500:].decode(errors="replace"))
+        if b"matches no streams" in exc.stderr:
+            raise JobError("В MP4 нет аудиодорожки.") from exc
+        raise JobError("FFmpeg не смог прочитать аудиодорожку MP4.") from exc
+    parts = sorted(directory.glob("*.ogg"))
+    if not parts:
+        raise JobError("В MP4 не найден звук.")
+    return parts
 
 
 def recognize(parts, uid, headers, deadline):

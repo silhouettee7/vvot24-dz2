@@ -111,7 +111,7 @@ class Tests(unittest.TestCase):
 
     def test_ffmpeg(self):
         with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaises(subprocess.CalledProcessError):
+            with self.assertRaisesRegex(m.JobError, "FFmpeg"):
                 m.extract("missing.mp4", Path(temp))
             info = subprocess.check_output([temp + "/ffmpeg", "-encoders"], stderr=subprocess.DEVNULL)
             self.assertIn(b"libopus", info)
