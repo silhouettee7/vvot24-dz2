@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конспекты лекций</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#182840;font:16px/1.5 system-ui}
+main{max-width:800px;margin:6vh auto;padding:0 20px}nav{display:flex;justify-content:space-between;align-items:center}
+a{color:#354cc7;text-underline-offset:4px}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.04em;margin:48px 0 20px}
+form,article{background:white;padding:clamp(20px,5vw,36px);border:1px solid #dae0ec;border-radius:18px;margin:16px 0;overflow-wrap:anywhere}
+input,button,.download{font:inherit;border-radius:10px;padding:13px 16px}input{width:100%;border:1px solid #adb8ce;margin:8px 0 22px}
+button,.download{background:#354cc7;border:0;color:white;cursor:pointer;display:inline-block;text-decoration:none}
+small,p{color:#576780}.error{color:#a42135}h2{margin:12px 0}strong{display:block;margin:16px 0;color:#354cc7}
+</style>
+<main><nav><b>ВвОТ / Конспекты</b>{% if rows is defined %}<a href="/">+ Новая задача</a>{% else %}<a href="/jobs">Список задач →</a>{% endif %}</nav>
+{% if rows is defined %}
+<h1>Список задач</h1><a href="/jobs">Обновить статусы</a>
+{% for row in rows %}
+<article><small>{{ row.date }} · ID: {{ row.id }}</small><h2>{{ row.title }}</h2>
+{% if row.link.lower().startswith(('https://','http://')) %}<a href="{{ row.link }}" rel="noreferrer">{{ row.link }}</a>{% else %}{{ row.link }}{% endif %}
+<strong>{{ row.status }}</strong>
+{% if row.status == 'Успешно завершено' %}<a class="download" href="/pdf/{{ row.id }}">Скачать PDF</a>
+{% elif row.status == 'Ошибка' %}<p class="error">{{ row.error }}</p>{% endif %}</article>
+{% else %}<p>Задач пока нет.</p>{% endfor %}
+{% else %}
+<h1>Генератор конспектов лекций</h1>
+<form method="post">
+<label>Название лекции<input name="title" required pattern=".*\S.*" placeholder="ВвОТ: Лекция № 1"></label>
+<label>Ссылка на видео<input name="link" required pattern=".*\S.*" placeholder="https://disk.yandex.ru/i/…"></label>
+<small>Публичный MP4 на Яндекс Диске. Ссылка и готовый PDF будут видны всем посетителям.</small>
+<p class="error">{{ error }}</p><button>Создать конспект</button></form>
+{% endif %}</main></html>

@@ -1,0 +1,10 @@
+.terraform/
+*.tfstate*
+*.tfplan
+.env*
+.venv/
+__pycache__/
+function.zip
+crash*.log
+.aws/
+*.terraform.lock.hcl
